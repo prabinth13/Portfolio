@@ -1,49 +1,56 @@
 import { existsSync } from "fs";
-import { me, about, jobs, earlier, projects, research, education, skills } from "../content";
+import { me, jobs, earlier, projects, research, education, skills } from "../content";
 
-const nodes = [[60,120],[150,50],[270,90],[340,200],[250,310],[110,280],[200,180]];
-const links = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[6,1],[6,3],[6,5]];
+const short = ["E-government in Kathmandu","Digital public health","Programme monitoring","Workflows & automation","AI support assistant","Mapping for disaster response"];
 
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
-  return <section id={id}><h2>{title}</h2><div>{children}</div></section>;
+function Art({ i }: { i: number }) {
+  const n = [0,1,2,3,4,5,6,7];
+  return <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    {i === 0 && n.map(k => <rect key={k} x={40+k*42} y={180-((k*53)%120)-20} width="26" height={((k*53)%120)+20} />)}
+    {i === 1 && <polyline points="0,120 90,120 120,60 160,180 195,90 220,120 400,120" />}
+    {i === 2 && n.map(k => <path key={k} d={`M40 ${40+k*20}H${150+(k*97)%200}`} />)}
+    {i === 3 && [60,180,300].map(x => <g key={x}><rect x={x} y="85" width="50" height="50" /><path d={`M${x+50} 110h70`} /></g>)}
+    {i === 4 && n.map(k => <g key={k}><path d={`M200 110L${40+k*46} ${k%2?40:180}`} /><circle cx={40+k*46} cy={k%2?40:180} r="7" /></g>)}
+    {i === 5 && n.map(k => <ellipse key={k} cx="260" cy="110" rx={20+k*26} ry={12+k*17} />)}
+  </svg>;
 }
 
 export default function Home() {
   const photo = existsSync("public/portrait.jpg"), cv = existsSync("public/cv.pdf");
   return (<>
-    <header className="hero"><div>
-      <h1>{me.name}</h1><p className="lead">{me.headline}</p><p>{me.intro}</p><p className="muted">{me.more}</p><p className="muted">{me.place}</p>
-      <p className="actions"><a className="btn solid" href="#projects">View my work</a>
+    <header className="hero">
+      {photo && <img src="/portrait.jpg" alt={`Portrait of ${me.name}`} width="88" height="88" />}
+      <p className="muted">{me.name}, {me.place}</p>
+      <h1>Technology that helps <em>public services</em> work.</h1>
+      <p className="lead">Digital government, information management and IT operations across the UN system.</p>
+      <p className="actions"><a className="btn solid" href="#work">View my work</a>
         {cv && <a className="btn" href="/cv.pdf" download>Download CV</a>}
-        <a className="btn" href="#contact">Contact me</a><a href={me.linkedin}>LinkedIn</a></p>
-    </div>
-    <figure>
-      <svg viewBox="0 0 400 360" aria-hidden="true">
-        <circle cx="200" cy="180" r="150" /><ellipse cx="200" cy="180" rx="70" ry="150" /><ellipse cx="200" cy="180" rx="150" ry="55" />
-        {links.map(([a,b]) => <line key={`${a}${b}`} x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]} />)}
-        {nodes.map(([x,y]) => <circle className="node" key={x} cx={x} cy={y} r="5" />)}
-      </svg>
-      {photo ? <img src="/portrait.jpg" alt={`Portrait of ${me.name}`} width="200" height="250" /> : <span>Portrait to be added</span>}
-    </figure></header>
+        <a className="btn" href="#contact">Contact me</a></p>
+    </header>
 
-    <Section id="about" title="About">{about.map((t,i) => <p key={t} className={i ? "" : "lead"}>{t}</p>)}</Section>
+    <section id="work"><h2>Selected work</h2><div className="grid">
+      {projects.map((p,i) => <a className="tile" key={p.slug} href={`/projects/${p.slug}`}><Art i={i} /><div><h3>{short[i]}</h3><span className="muted">{p.org}</span></div></a>)}
+    </div></section>
 
-    <Section id="experience" title="Experience">
-      {jobs.map(([org,role,date,items],i) => <details key={org} open={!i}><summary><h3>{org}</h3><span>{date}</span><span className="muted">{role}</span></summary><ul>{items.map(x => <li key={x}>{x}</li>)}</ul></details>)}
-      <h4>Earlier experience</h4><ul className="muted">{earlier.map(x => <li key={x}>{x}</li>)}</ul></Section>
+    <section id="research" className="panel"><h2>Research</h2>
+      <p className="big">How does e-government change the way a city serves its people?</p>
+      <div className="stats"><p><b>113</b>survey respondents</p><p><b>14</b>qualitative interviews</p></div>
+      <a href={`/projects/${projects[0].slug}`}>Read the case study</a>
+      <details><summary>All research</summary><ul>{research.map(r => <li key={r.title}>{r.link ? <a href={r.link}>{r.title}</a> : r.title}</li>)}</ul></details></section>
 
-    <Section id="projects" title="Projects">
-      {projects.map(p => <a className="row" key={p.slug} href={`/projects/${p.slug}`}><h3>{p.title}</h3><span>{p.org}</span><p className="muted">{p.challenge}</p></a>)}</Section>
+    <section id="experience"><h2>Experience</h2>
+      {jobs.map(([org,role,date,items]) => <details key={org}><summary><h3>{org.split(",")[0]}</h3><span className="muted">{date}</span></summary><p>{role}</p><ul>{items.map(x => <li key={x}>{x}</li>)}</ul></details>)}
+      <details><summary><h3>Earlier roles</h3></summary><ul>{earlier.map(x => <li key={x}>{x}</li>)}</ul></details></section>
 
-    <Section id="research" title="Research">
-      {research.map((r,i) => <article key={r.title} className={i ? "" : "feature"}><h3>{r.title}</h3><p className="muted">{r.abstract || "Abstract to be added."}<br />{[r.status,r.publisher,r.date].filter(Boolean).join(", ") || "Publication details to be added."}</p>{r.link && <a href={r.link}>Read publication</a>}</article>)}</Section>
+    <section id="about"><h2>About</h2>
+      <p className="big">I studied computing in Nepal and ICT in Thailand as a King’s Scholar. Today I keep digital operations running at UNITAR.</p>
+      <div className="chips">{Object.entries(skills).slice(0,4).flatMap(([,v]) => v.split(", ").slice(0,4)).map(s => <span key={s}>{s}</span>)}</div>
+      <details><summary>Education, certifications and languages</summary><ul>
+        {education.map(([d,t,s]) => <li key={d}>{t}. {s} ({d})</li>)}
+        <li>Certifications: {skills.Certifications}</li><li>Languages: {skills.Languages}</li></ul></details></section>
 
-    <Section id="education" title="Education">{education.map(([d,t,s]) => <article key={d}><span className="muted">{d}</span><h3>{t}</h3><p>{s}</p></article>)}</Section>
-
-    <Section id="skills" title="Expertise"><dl>{Object.entries(skills).map(([k,v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></Section>
-
-    <footer id="contact"><h2>Let’s connect and explore how technology can make a difference.</h2>
-      <p>I’m always interested in connecting with professionals, researchers, and organisations working in digital transformation, e-governance, information management, and technology for development.</p>
-      <p className="actions"><a className="btn solid" href={`mailto:${me.email}`}>Email {me.email}</a><a className="btn" href={me.linkedin}>LinkedIn</a></p><p className="muted">{me.place}</p></footer>
+    <footer id="contact"><h2>Let’s connect.</h2>
+      <p className="lead">Explore how technology can make a difference.</p>
+      <p className="actions"><a className="btn solid" href={`mailto:${me.email}`}>Email me</a><a className="btn" href={me.linkedin}>LinkedIn</a></p></footer>
   </>);
 }
