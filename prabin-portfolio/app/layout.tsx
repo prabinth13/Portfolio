@@ -8,8 +8,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <script dangerouslySetInnerHTML={{ __html: "try{document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}" }} />
   </head><body>
     <a className="skip" href="#main">Skip to content</a>
-    <nav><a href="/"><b>{me.name}</b></a><div>
-      {["work","research","experience","about","contact"].map(s => <a key={s} href={`/#${s}`}>{s[0].toUpperCase()+s.slice(1)}</a>)}
+    <nav><a href="/"><b>PT</b></a><div>
+      {["work","experience","skills","about","contact"].map(s => <a key={s} href={`/#${s}`}>{s[0].toUpperCase()+s.slice(1)}</a>)}
       <button id="theme">Change theme</button></div></nav>
     <main id="main">{children}</main>
     <script dangerouslySetInnerHTML={{ __html: "document.getElementById('theme').onclick=function(){var d=document.documentElement.dataset,t=d.theme==='dark'?'light':'dark';d.theme=t;try{localStorage.theme=t}catch(e){}}" }} />
