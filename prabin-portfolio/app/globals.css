@@ -54,3 +54,17 @@ h1{max-width:none;font-size:clamp(2.8rem,8vw,5.6rem)}.role{font-size:clamp(1.2re
 .case img,.case video{width:100%;border-radius:16px;margin:24px 0}
 @media(max-width:700px){.cards{grid-template-columns:1fr}nav div{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;gap:16px}nav div a{display:inline}html{scroll-padding-top:110px}}
 @media(prefers-reduced-motion:reduce){[data-reveal],.tile img,.btn{transition:none!important}}
+/* larger photo, on the right */
+.hero > img { width: 160px; height: 160px; }
+
+@media (min-width: 1000px) {
+  .hero > img {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    width: 320px;
+    height: 320px;
+    animation: none;
+  }
+}
