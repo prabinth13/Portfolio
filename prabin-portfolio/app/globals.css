@@ -54,17 +54,15 @@ h1{max-width:none;font-size:clamp(2.8rem,8vw,5.6rem)}.role{font-size:clamp(1.2re
 .case img,.case video{width:100%;border-radius:16px;margin:24px 0}
 @media(max-width:700px){.cards{grid-template-columns:1fr}nav div{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;gap:16px}nav div a{display:inline}html{scroll-padding-top:110px}}
 @media(prefers-reduced-motion:reduce){[data-reveal],.tile img,.btn{transition:none!important}}
-/* larger photo, on the right */
-.hero > img { width: 160px; height: 160px; }
 
-@media (min-width: 1000px) {
-  .hero > img {
-    position: absolute;
-    right: 0;
-    top: 50%;
-    translate: 0 -50%;
-    width: 320px;
-    height: 320px;
-    animation: none;
-  }
-}
+/* portrait on the right */
+.hero>img{position:absolute;right:0;top:calc(50% - 170px);width:340px;height:340px;object-fit:cover;object-position:50% 100%}
+@media(max-width:1079px){.hero>img{position:static;width:220px;height:220px;margin-bottom:24px}}
+
+/* v5 */
+.hero>img{width:160px;height:160px}
+@media(min-width:1000px){.hero>img{position:absolute;right:0;top:50%;translate:0 -50%;width:320px;height:320px;animation:none}}
+.word{display:inline-block;white-space:nowrap;margin-right:.24em}.word i{display:inline-block;font-style:normal;animation:in .7s cubic-bezier(.2,.8,.2,1) both}
+.paper{padding:28px 0;border-top:1px solid var(--soft)}.paper h3{margin:8px 0;font-size:1.4rem}.paper p{max-width:75ch;margin:8px 0}
+.case{max-width:820px;margin:0}.case section{display:block;padding:20px 0}.case h2{text-align:left;font-size:1.4rem;margin:0 0 8px}
+.case section p{text-align:justify;hyphens:auto;margin:0;max-width:none}

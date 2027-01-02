@@ -6,34 +6,29 @@ export default function Effects() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove("wait"); io.unobserve(e.target); } }), { threshold: 0.1 });
-    document.querySelectorAll("[data-reveal]").forEach(el => { el.classList.add("wait"); io.observe(el); });
+    document.querySelectorAll("[data-reveal]").forEach(el => { (el as HTMLElement).style.transitionDelay = `${[...el.parentElement!.children].indexOf(el) % 6 * 110}ms`; el.classList.add("wait"); io.observe(el); });
     const c = ref.current, g = c?.getContext("2d");
     if (!c || !g) return () => io.disconnect();
-    let w = 0, h = 0, raf = 0, mx = -999, my = -999;
-    let dots: number[][] = [];
-    const size = () => {
-      w = c.width = c.offsetWidth; h = c.height = c.offsetHeight;
-      dots = Array.from({ length: Math.min(70, Math.floor(w * h / 16000)) }, () => [Math.random() * w, Math.random() * h, (Math.random() - .5) * .25, (Math.random() - .5) * .25]);
-    };
-    const line = (a: number[], x: number, y: number, max: number) => {
-      const d = Math.hypot(a[0] - x, a[1] - y);
-      if (d < max) { g.globalAlpha = (1 - d / max) * .35; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(x, y); g.stroke(); }
-    };
-    const draw = () => {
+    let w = 0, h = 0, raf = 0, my = 0.5, ease = 0.5;
+    const size = () => { w = c.width = c.offsetWidth; h = c.height = c.offsetHeight; };
+    const draw = (t: number) => {
       g.clearRect(0, 0, w, h);
-      g.strokeStyle = g.fillStyle = getComputedStyle(c).color;
-      dots.forEach((a, i) => {
-        a[0] += a[2]; a[1] += a[3];
-        if (a[0] < 0 || a[0] > w) a[2] *= -1;
-        if (a[1] < 0 || a[1] > h) a[3] *= -1;
-        g.globalAlpha = .5; g.beginPath(); g.arc(a[0], a[1], 2, 0, 7); g.fill();
-        dots.slice(i + 1).forEach(b => line(a, b[0], b[1], 130));
-        line(a, mx, my, 180);
-      });
+      g.strokeStyle = getComputedStyle(c).color;
+      ease += (my - ease) * .03;
+      for (let k = 0; k < 28; k++) {
+        g.globalAlpha = .06 + .22 * Math.sin(Math.PI * k / 27);
+        g.beginPath();
+        for (let x = 0; x <= w + 12; x += 12) {
+          const u = x / w, s = t / 4000;
+          const y = h * (.72 - .22 * u) + Math.sin(u * 5 + s + k * .11) * h * .13 * (.4 + u) + Math.sin(u * 9 - s * 1.4 + k * .07) * h * .05 + (k - 14) * 5 * (.3 + u) + (ease - .5) * 60 * u;
+          x ? g.lineTo(x, y) : g.moveTo(x, y);
+        }
+        g.stroke();
+      }
       raf = requestAnimationFrame(draw);
     };
-    const move = (e: PointerEvent) => { const r = c.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; };
-    size(); draw();
+    const move = (ev: PointerEvent) => { my = ev.clientY / innerHeight; };
+    size(); raf = requestAnimationFrame(draw);
     addEventListener("resize", size); addEventListener("pointermove", move);
     return () => { cancelAnimationFrame(raf); io.disconnect(); removeEventListener("resize", size); removeEventListener("pointermove", move); };
   }, []);
